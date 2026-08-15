@@ -97,3 +97,14 @@ This module is a merge of two sources, not a straight copy:
 
 `CsvPath` defaults to `""`, so the module writes nothing until a host opts
 in — no hardcoded `res://` or `user://` path lives in this module.
+
+**`_samples`/`_frameDeltas` grow unbounded while capturing — there is no
+ring buffer or cap.** Every `_Process` frame appends one `Sample` (9
+`double` fields, 72 bytes) plus one `float` to `_frameDeltas` (4 bytes): 76
+bytes/frame. At 60 fps that's roughly 4.5 KB/s, ~270 KB/minute (~0.27
+MB/minute) — modest for a short capture, but capture is a manual
+Start/Stop pair with no built-in duration limit, so a host that forgets to
+call `StopCapture()`/`Clear()` (e.g. leaves it running for a long soak
+test or an entire play session) will grow both lists for as long as
+capture stays on. `StartCapture()` and `Clear()` both reset the lists, so
+the fix is simply to stop or clear capture when you're done with it.

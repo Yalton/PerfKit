@@ -13,25 +13,47 @@ Dependency-free — only `using Godot` / `System`.
 
 ## Install
 
-The repository is private, so whoever installs it needs access to
-`repo.billbert.co`.
-
-As a submodule, if you want `git pull` to bring updates:
-
 ```bash
-git submodule add git@repo.billbert.co:yalt/PerfKit.git addons/PerfKit
+git submodule add git@repo.billbert.co:artifactory/PerfKit.git addons/PerfKit
 ```
 
-Or copy the folder into `res://addons/PerfKit/`. There is no build step and no
-dependencies, so a plain copy works exactly as well and is easier to edit in
-place — which the porting caveats below assume you may want to.
+Submodule only: do not copy or edit the kit's files. If you already committed the
+folder inline, `git rm -r --cached addons/PerfKit` first; `git submodule add`
+refuses a path that is already in the index.
 
-If you already committed the folder inline, `git rm -r --cached addons/PerfKit`
-first; `git submodule add` refuses a path that is already in the index.
+## Wiring
+
+Register the autoload in `project.godot`:
+
+```ini
+[autoload]
+PerfMonitor="*res://addons/PerfKit/PerfMonitor.cs"
+```
+
+Then capture frames around whatever you want to measure:
+
+```csharp
+using Godot;
+using PerfKit;
+
+public partial class Benchmark : Node
+{
+    public override async void _Ready()
+    {
+        PerfMonitor.StartCapture();   // the autoload already printed "[PerfKit] live"
+        await ToSignal(GetTree().CreateTimer(5.0), SceneTreeTimer.SignalName.Timeout);
+        PerfMonitor.StopCapture();
+        GD.Print(PerfMonitor.DumpReport());
+    }
+}
+```
+
+Running the game prints `[PerfKit] live` once, when the autoload enters the
+tree.
 
 ## Setup
 
-1. Copy/clone this folder to `res://addons/PerfKit/`.
+1. Install the submodule (see Install).
 2. Register the autoload **script-first** (a single `Node`, no scene):
    ```ini
    [autoload]

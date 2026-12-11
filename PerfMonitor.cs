@@ -64,6 +64,7 @@ public partial class PerfMonitor : Node
     public override void _EnterTree()
     {
         Instance = this;
+        GD.Print("[PerfKit] live");
     }
 
     public override void _ExitTree()

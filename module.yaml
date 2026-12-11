@@ -1,0 +1,21 @@
+name: PerfKit
+ecosystem: godot-csharp
+version: 0.1.0
+summary: "Frame-time capture with average and 1%-low fps, a pass/fail gate and CSV export."
+replaces:
+  - "measuring fps during a benchmark or playtest"
+  - "1% low fps and frame-time stutter reports"
+  - "a performance pass/fail gate for automated runs"
+  - "exporting per-frame timings to CSV"
+install: "git submodule add git@repo.billbert.co:artifactory/PerfKit.git addons/PerfKit"
+setup:
+  - "project.godot [autoload]: PerfMonitor=\"*res://addons/PerfKit/PerfMonitor.cs\""
+entry:
+  - "PerfMonitor.StartCapture"
+  - "PerfMonitor.StopCapture"
+  - "PerfMonitor.DumpReport"
+  - "PerfMonitor.Instance"
+liveness: "[PerfKit] live"
+docs: README.md
+example: README.md#wiring
+test: "godot --headless --path ../PerfKit.demo -- --smoke"
